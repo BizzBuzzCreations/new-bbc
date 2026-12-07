@@ -29,6 +29,27 @@ const ibmPlexSans = localFont({
   display: "swap",
 });
 
+// Google Tag Manager, asked for by SEO. The snippet is in every page's HTML,
+// but the container is only downloaded on the first interaction or after 10s
+// (same as Analytics in allScripts.js) to keep mobile pages fast. Never on
+// /admin: tags added in GTM could read what is on the page.
+const GTM_ID = "GTM-TQCRDSJG";
+const GTM_SNIPPET = `(function(w,d){
+if(w.location.pathname.indexOf('/admin')===0)return;
+var ev=['scroll','pointerdown','keydown','touchstart'],done=false,t;
+function load(){
+if(done)return;done=true;w.clearTimeout(t);
+ev.forEach(function(e){w.removeEventListener(e,load);});
+w.dataLayer=w.dataLayer||[];
+w.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+var s=d.createElement('script');s.async=true;
+s.src='https://www.googletagmanager.com/gtm.js?id=${GTM_ID}';
+d.head.appendChild(s);
+}
+t=w.setTimeout(load,10000);
+ev.forEach(function(e){w.addEventListener(e,load,{passive:true});});
+})(window,document);`;
+
 export const metadata = {
   metadataBase: new URL("https://bizzbuzzcreations.com"),
   title: "Best Digital Marketing Agency in India | BizzBuzz Creations",
@@ -62,12 +83,23 @@ export default function RootLayout({ children }) {
             LCP. A plain tag, not ReactDOM.preconnect(): that becomes an HTTP
             Link header, which is dropped on cached (ISR) pages. */}
         <link rel="preconnect" href="https://res.cloudinary.com" />
+        <script id="gtm" dangerouslySetInnerHTML={{ __html: GTM_SNIPPET }} />
         <AllScripts />
       </head>
       <body
         className={`${firaSans.variable} ${ibmPlexSans.variable} antialiased`}
         suppressHydrationWarning
       >
+        {/* GTM's fallback for visitors without JavaScript. */}
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+            title="Google Tag Manager"
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
         {/* No Flowbite JS (was FlowbiteInit, running initFlowbite() on
             every page): nothing on the site uses a Flowbite JS component
             (no data-modal-toggle/data-dropdown-toggle etc.), so it was
